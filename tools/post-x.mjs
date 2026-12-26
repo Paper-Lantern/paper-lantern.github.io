@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency X (Twitter) API v2 thread publisher (OAuth 1.0a User Context).
- * - Always runs tools/security-gate.mjs before doing anything.
- * - Verifies weighted character limits (<= 280; CJK weight 2, URLs weight 23).
- * - Prevents duplicate posting via social/posted.jsonl unless --force is passed.
+ * Zero-dependency X (Twitter) API v2 thread publisher.
+ * Supports both:
+ *  - OAuth 2.0 User Context Bearer token (X_OAUTH2_ACCESS_TOKEN, or X_ACCESS_TOKEN when non-OAuth1 format)
+ *    with optional auto-refresh via X_CLIENT_ID (+ X_CLIENT_SECRET) & X_REFRESH_TOKEN (or X_ACCESS_TOKEN_SECRET)
+ *  - OAuth 1.0a User Context (X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN [<digits>-...], X_ACCESS_TOKEN_SECRET)
+ *
+ * Always runs tools/security-gate.mjs first, validates X weighted length (<= 280),
+ * and records posted thread IDs in social/posted.jsonl to prevent double posting.
  *
  * Usage:
  *   node tools/post-x.mjs social/<file>.json --dry-run
  *   node tools/post-x.mjs social/<file>.json [--force]
- *
- * Required env vars (for live posting):
- *   X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -21,6 +22,7 @@ import { runSecurityGate } from "./security-gate.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const POSTED_LOG = path.join(ROOT, "social", "posted.jsonl");
 const ENDPOINT = "https://api.x.com/2/tweets";
+const OAUTH2_TOKEN_URL = "https://api.x.com/2/oauth2/token";
 
 function percentEncode(str) {
   return encodeURIComponent(str).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
@@ -32,7 +34,6 @@ export function xWeightedLength(text) {
   let weight = 0;
   for (const ch of withoutUrls) {
     const cp = ch.codePointAt(0);
-    // CJK Unified Ideographs, Hangul, Kana, Fullwidth forms, Emoji ranges
     if (
       (cp >= 0x1100 && cp <= 0x11ff) ||
       (cp >= 0x2e80 && cp <= 0xa4cf) ||
@@ -50,7 +51,7 @@ export function xWeightedLength(text) {
   return weight;
 }
 
-function buildOAuthHeader({ method, url, apiKey, apiSecret, accessToken, accessTokenSecret }) {
+function buildOAuth1Header({ method, url, apiKey, apiSecret, accessToken, accessTokenSecret }) {
   const oauthParams = {
     oauth_consumer_key: apiKey,
     oauth_nonce: crypto.randomBytes(16).toString("hex"),
@@ -74,6 +75,47 @@ function buildOAuthHeader({ method, url, apiKey, apiSecret, accessToken, accessT
   return `OAuth ${header}`;
 }
 
+function detectAuthMode() {
+  if (process.env.X_OAUTH2_ACCESS_TOKEN) {
+    return { mode: "oauth2", token: process.env.X_OAUTH2_ACCESS_TOKEN };
+  }
+  const token = process.env.X_ACCESS_TOKEN || "";
+  if (token && !/^\d+-/.test(token)) {
+    return { mode: "oauth2", token };
+  }
+  if (process.env.X_API_KEY && process.env.X_API_SECRET && token && process.env.X_ACCESS_TOKEN_SECRET) {
+    return {
+      mode: "oauth1",
+      apiKey: process.env.X_API_KEY,
+      apiSecret: process.env.X_API_SECRET,
+      accessToken: token,
+      accessTokenSecret: process.env.X_ACCESS_TOKEN_SECRET,
+    };
+  }
+  return null;
+}
+
+async function tryRefreshOAuth2() {
+  const refreshToken = process.env.X_REFRESH_TOKEN || process.env.X_ACCESS_TOKEN_SECRET;
+  const clientId = process.env.X_CLIENT_ID;
+  const clientSecret = process.env.X_CLIENT_SECRET;
+  if (!refreshToken || !clientId) return null;
+
+  const body = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: refreshToken,
+    client_id: clientId,
+  });
+  const headers = { "Content-Type": "application/x-www-form-urlencoded" };
+  if (clientSecret) {
+    headers.Authorization = `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`;
+  }
+  const res = await fetch(OAUTH2_TOKEN_URL, { method: "POST", headers, body: body.toString() });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) return null;
+  return data.access_token;
+}
+
 function alreadyPosted(id) {
   if (!fs.existsSync(POSTED_LOG)) return false;
   const lines = fs.readFileSync(POSTED_LOG, "utf8").split(/\r?\n/).filter(Boolean);
@@ -86,6 +128,30 @@ function alreadyPosted(id) {
     }
   }
   return false;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function postTweet(auth, payload) {
+  const authHeader =
+    auth.mode === "oauth2"
+      ? `Bearer ${auth.token}`
+      : buildOAuth1Header({
+          method: "POST",
+          url: ENDPOINT,
+          apiKey: auth.apiKey,
+          apiSecret: auth.apiSecret,
+          accessToken: auth.accessToken,
+          accessTokenSecret: auth.accessTokenSecret,
+        });
+  return fetch(ENDPOINT, {
+    method: "POST",
+    headers: {
+      Authorization: authHeader,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
 }
 
 async function main() {
@@ -135,36 +201,26 @@ async function main() {
     process.exit(0);
   }
 
-  const apiKey = process.env.X_API_KEY;
-  const apiSecret = process.env.X_API_SECRET;
-  const accessToken = process.env.X_ACCESS_TOKEN;
-  const accessTokenSecret = process.env.X_ACCESS_TOKEN_SECRET;
-  if (!apiKey || !apiSecret || !accessToken || !accessTokenSecret) {
-    console.error("POST_X_MISSING_ENV: set X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET.");
+  const auth = detectAuthMode();
+  if (!auth) {
+    console.error("POST_X_MISSING_ENV: set X_OAUTH2_ACCESS_TOKEN (OAuth 2.0) or OAuth 1.0a env vars.");
     process.exit(2);
   }
+  console.log(`POST_X_AUTH mode=${auth.mode}`);
 
   const postedIds = [];
   let replyTo = null;
   for (let i = 0; i < spec.tweets.length; i++) {
     const payload = { text: spec.tweets[i] };
     if (replyTo) payload.reply = { in_reply_to_tweet_id: replyTo };
-    const auth = buildOAuthHeader({
-      method: "POST",
-      url: ENDPOINT,
-      apiKey,
-      apiSecret,
-      accessToken,
-      accessTokenSecret,
-    });
-    const res = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: auth,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
+    let res = await postTweet(auth, payload);
+    if (res.status === 401 && auth.mode === "oauth2") {
+      const refreshed = await tryRefreshOAuth2();
+      if (refreshed) {
+        auth.token = refreshed;
+        res = await postTweet(auth, payload);
+      }
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data?.data?.id) {
       console.error(`POST_X_API_FAIL step=${i + 1} status=${res.status}`, JSON.stringify(data));
@@ -173,6 +229,7 @@ async function main() {
     replyTo = data.data.id;
     postedIds.push(replyTo);
     console.log(`POSTED [${i + 1}/${spec.tweets.length}] id=${replyTo}`);
+    if (i + 1 < spec.tweets.length) await sleep(1500);
   }
 
   fs.mkdirSync(path.dirname(POSTED_LOG), { recursive: true });
