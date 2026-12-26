@@ -32,7 +32,11 @@ jobs:
           node tools/security-gate.mjs
           node tools/build.mjs
           for f in social/*.json; do
+            [ -f "$f" ] && node tools/post-bsky.mjs "$f" --dry-run
             [ -f "$f" ] && node tools/post-x.mjs "$f" --dry-run
+          done
+          for p in posts/*.md; do
+            [ -f "$p" ] && node tools/post-devto.mjs "$p" --dry-run
           done
       - name: Setup Pages
         uses: actions/configure-pages@v5

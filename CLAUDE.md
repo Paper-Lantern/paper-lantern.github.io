@@ -8,7 +8,7 @@ This public repository builds [`https://paper-lantern.github.io/`](https://paper
 2. **Mandatory security gate before build or post:** Always run `node tools/security-gate.mjs` before committing, building, or posting to X. When working alongside a private workspace, pass `PUBLISH_DENY_FILE=<path-to-private-deny-list>` so private terms are checked locally without ever entering this public repo.
 3. **Autonomous publishing scope:** Posts and X threads that pass `security-gate.mjs` and match the public non-game topics (open-source tools, agent engineering empirics, personal tooling/context architecture, AI companion design philosophy) may be built, merged, and published autonomously without waiting for manual copy-pasting.
 4. **Honest empirics only:** Quote only verified measurements, real commands, and public references. Never invent numbers or hype.
-5. **X thread limits:** Every tweet in `social/*.json` must be `<= 280` weighted characters (X counts CJK characters as weight 2 and URLs as 23). `tools/post-x.mjs --dry-run` verifies lengths and runs `security-gate.mjs` automatically.
+5. **Social thread & article limits:** `tools/post-bsky.mjs --dry-run` checks Bluesky's 300-grapheme limit and URL facets; `tools/post-devto.mjs --dry-run` validates Dev.to frontmatter, tags, and canonical URL; `tools/post-x.mjs --dry-run` checks X's 280 weighted-char limit. All publishers run `security-gate.mjs` automatically.
 
 ## Commands
 
@@ -16,6 +16,9 @@ This public repository builds [`https://paper-lantern.github.io/`](https://paper
 node tools/security-gate.mjs                                      # Public safety & secret scan
 PUBLISH_DENY_FILE=/path/to/private-deny.txt node tools/security-gate.mjs
 node tools/build.mjs                                              # Build static site into _site/
-node tools/post-x.mjs social/<file>.json --dry-run                # Validate X thread & lengths
-node tools/post-x.mjs social/<file>.json                          # Publish thread via X API v2
+node tools/post-bsky.mjs social/<file>.json --dry-run             # Validate Bluesky thread (300 graphemes)
+node tools/post-bsky.mjs social/<file>.json                       # Publish thread to Bluesky (free API)
+node tools/post-devto.mjs posts/<file>.md --dry-run               # Validate Dev.to article & canonical URL
+node tools/post-devto.mjs posts/<file>.md                         # Publish article to Dev.to (free API)
+node tools/post-x.mjs social/<file>.json --dry-run                # Validate optional X thread
 ```
