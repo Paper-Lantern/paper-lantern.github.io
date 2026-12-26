@@ -1,12 +1,12 @@
 # CLAUDE.md — Paper Lantern Public Publishing Hub
 
-This public repository builds [`https://paper-lantern.github.io/`](https://paper-lantern.github.io/) and holds the X (Twitter) thread publishing pipeline for Paper Lantern's non-game field logs, tools, and engineering essays.
+This public repository builds [`https://paper-lantern.github.io/`](https://paper-lantern.github.io/) (home, Writing, Work, About, RSS, `llms.txt`) and holds the free-API publishing pipeline (Bluesky, Dev.to, and optional X) for Paper Lantern's non-game field logs, tools, and engineering essays.
 
 ## Rules
 
 1. **Public repo hygiene (hard rule):** Never commit personal names, employer/company details, internal private repository structures, private companion logs, unannounced game specifics, absolute local paths, emails, or API secrets.
-2. **Mandatory security gate before build or post:** Always run `node tools/security-gate.mjs` before committing, building, or posting to X. When working alongside a private workspace, pass `PUBLISH_DENY_FILE=<path-to-private-deny-list>` so private terms are checked locally without ever entering this public repo.
-3. **Autonomous publishing scope:** Posts and X threads that pass `security-gate.mjs` and match the public non-game topics (open-source tools, agent engineering empirics, personal tooling/context architecture, AI companion design philosophy) may be built, merged, and published autonomously without waiting for manual copy-pasting.
+2. **Mandatory security gate before build or post:** Always run `node tools/security-gate.mjs` before committing, building, or publishing. When working alongside a private workspace, pass `PUBLISH_DENY_FILE=<path-to-private-deny-list>` so private terms are checked locally without ever entering this public repo.
+3. **Autonomous publishing scope:** Posts and social threads that pass `security-gate.mjs` and match the public non-game topics (open-source tools, agent engineering empirics, personal tooling/context architecture, AI companion design philosophy) may be built, merged, and published autonomously without waiting for manual copy-pasting.
 4. **Honest empirics only:** Quote only verified measurements, real commands, and public references. Never invent numbers or hype.
 5. **Social thread & article limits:** `tools/post-bsky.mjs --dry-run` checks Bluesky's 300-grapheme limit and URL facets; `tools/post-devto.mjs --dry-run` validates Dev.to frontmatter, tags, and canonical URL; `tools/post-x.mjs --dry-run` checks X's 280 weighted-char limit. All publishers run `security-gate.mjs` automatically.
 

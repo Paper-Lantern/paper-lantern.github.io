@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
  * Zero-dependency static site generator for https://paper-lantern.github.io/
- * Runs security-gate.mjs first, then compiles posts/*.md into _site/ with
- * clean editorial typography, EN/KO cross-links, OG/X cards, RSS, and sitemap.
+ * Runs security-gate.mjs first, then compiles posts/*.md and assets/ into _site/
+ * with dark-first editorial typography, Writing/Work/About pages, featured
+ * harness-maze card, EN/KO cross-links, RSS (/rss.xml & /feed.xml), /llms.txt,
+ * /sitemap.xml, and legacy URL redirects.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -11,8 +13,15 @@ import { runSecurityGate } from "./security-gate.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const POSTS_DIR = path.join(ROOT, "posts");
+const ASSETS_DIR = path.join(ROOT, "assets");
 const SITE_DIR = path.join(ROOT, "_site");
 const BASE_URL = "https://paper-lantern.github.io";
+
+const LEGACY_REDIRECTS = [
+  { from: "/posts/swarm-61-percent-en/", to: "/posts/760-decisions-61-percent-housekeeping/" },
+  { from: "/writing/760-decisions-61-percent-housekeeping/", to: "/posts/760-decisions-61-percent-housekeeping/" },
+  { from: "/writing/your-agent-rules-are-a-program/", to: "/posts/your-agent-rules-are-a-program/" },
+];
 
 function escHtml(s) {
   return String(s)
@@ -20,6 +29,13 @@ function escHtml(s) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function formatDate(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "";
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${months[m - 1]} ${d}, ${y}`;
 }
 
 function parseFrontmatter(raw) {
@@ -73,6 +89,18 @@ function renderMarkdown(md) {
 
     // Blank line
     if (!line.trim()) {
+      i++;
+      continue;
+    }
+
+    // Standalone image
+    const imgMatch = line.trim().match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/);
+    if (imgMatch) {
+      out.push(
+        `<figure class="media-frame"><img src="${escHtml(imgMatch[2])}" alt="${escHtml(imgMatch[1])}" loading="lazy">${
+          imgMatch[1] ? `<figcaption>${escHtml(imgMatch[1])}</figcaption>` : ""
+        }</figure>`,
+      );
       i++;
       continue;
     }
@@ -162,6 +190,7 @@ function renderMarkdown(md) {
       !lines[i].startsWith("```") &&
       !lines[i].startsWith("#") &&
       !lines[i].startsWith("> ") &&
+      !/^!\[[^\]]*\]\(/.test(lines[i].trim()) &&
       !/^[-*]\s+/.test(lines[i]) &&
       !/^\d+\.\s+/.test(lines[i]) &&
       !/^---+$/.test(lines[i].trim())
@@ -177,85 +206,178 @@ function renderMarkdown(md) {
 
 const CSS = `
 :root {
-  --bg: #faf8f4;
-  --surface: #ffffff;
-  --ink: #1a1917;
-  --muted: #625f59;
-  --accent: #b84a27;
-  --border: #e6e1d6;
-  --code-bg: #f1ede4;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141311;
-    --surface: #1c1a17;
-    --ink: #ece8df;
-    --muted: #a19b90;
-    --accent: #e07a55;
-    --border: #2c2924;
-    --code-bg: #221f1b;
-  }
+  --bg: #0c0d11;
+  --surface: #13151d;
+  --surface-hover: #181b25;
+  --ink: #eef0f5;
+  --ink-soft: #c9ced8;
+  --muted: #8b93a5;
+  --accent: #f0a454;
+  --accent-soft: rgba(240, 164, 84, 0.14);
+  --border: #232735;
+  --code-bg: #161923;
 }
 * { box-sizing: border-box; }
-html { font-size: 17px; }
+html { font-size: 16.5px; color-scheme: dark; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Inter", system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;
 }
 .wrap {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 4.5rem;
+  padding: 2rem 1.35rem 4.5rem;
 }
 header.site-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  padding-bottom: 1.25rem;
+  margin-bottom: 3rem;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 1rem;
-  margin-bottom: 2.5rem;
   gap: 1rem;
   flex-wrap: wrap;
 }
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1rem;
   letter-spacing: -0.01em;
   color: var(--ink);
   text-decoration: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
+.lantern-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px 2px rgba(240, 164, 84, 0.7);
+  display: inline-block;
+}
+nav { display: flex; gap: 1.35rem; align-items: center; flex-wrap: wrap; }
 nav a {
   color: var(--muted);
   text-decoration: none;
-  margin-left: 1rem;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  transition: color 0.15s ease;
 }
-nav a:hover { color: var(--accent); }
+nav a:hover, nav a.active { color: var(--ink); }
+.hero { margin-bottom: 3.2rem; }
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  margin: 0 0 1rem;
+  font-weight: 800;
+}
+.hero p {
+  font-size: 1.08rem;
+  color: var(--muted);
+  max-width: 60ch;
+  margin: 0;
+}
+.eyebrow {
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  margin: 0 0 0.85rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.eyebrow.accent { color: var(--accent); margin-bottom: 0.45rem; }
+.section { margin-top: 3rem; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.65rem;
+  margin-bottom: 1.25rem;
+}
+.card h2, .card h3 { margin: 0 0 0.45rem; font-size: 1.35rem; letter-spacing: -0.02em; }
+.card .tagline { color: var(--ink); font-weight: 600; margin: 0 0 0.65rem; }
+.card p { color: var(--muted); margin: 0 0 1rem; font-size: 0.96rem; }
+.card-preview {
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #fff;
+  margin: 1.15rem 0 1.2rem;
+}
+.card-preview img { width: 100%; height: auto; display: block; }
+.actions { display: flex; gap: 0.85rem; flex-wrap: wrap; align-items: center; margin-top: 0.85rem; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  background: var(--surface-hover);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary {
+  background: var(--accent-soft);
+  border-color: rgba(240, 164, 84, 0.45);
+  color: var(--accent);
+}
+.btn.primary:hover { background: rgba(240, 164, 84, 0.22); }
+.cmd {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  color: var(--ink-soft);
+}
 h1 {
-  font-size: 1.9rem;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.75rem;
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.8rem;
+  font-weight: 800;
 }
 h2 {
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   line-height: 1.35;
-  margin: 2.3rem 0 0.8rem;
-  letter-spacing: -0.01em;
+  margin: 2.3rem 0 0.85rem;
+  letter-spacing: -0.015em;
 }
-h3 { font-size: 1.1rem; margin: 1.6rem 0 0.5rem; }
-p { margin: 0 0 1.15rem; }
+h3 { font-size: 1.08rem; margin: 1.6rem 0 0.5rem; }
+p { margin: 0 0 1.15rem; color: var(--ink-soft); }
+strong { color: var(--ink); }
 a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { opacity: 0.88; }
+.back-link {
+  display: inline-block;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  margin-bottom: 1.1rem;
+}
+.back-link:hover { color: var(--accent); }
+.lead { font-size: 1.05rem; color: var(--muted); margin-bottom: 1.15rem; }
 .meta {
   color: var(--muted);
-  font-size: 0.88rem;
-  margin-bottom: 1.8rem;
+  font-size: 0.85rem;
+  margin-bottom: 1.9rem;
   display: flex;
-  gap: 0.9rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
   align-items: center;
 }
@@ -263,38 +385,41 @@ a { color: var(--accent); text-underline-offset: 3px; }
   display: inline-block;
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 0.1rem 0.65rem;
-  font-size: 0.8rem;
+  padding: 0.08rem 0.62rem;
+  font-size: 0.78rem;
   color: var(--muted);
   text-decoration: none;
 }
+.pill.lang { color: var(--accent); border-color: rgba(240, 164, 84, 0.38); }
 .pill:hover { border-color: var(--accent); color: var(--accent); }
-.post-list { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+.post-list { list-style: none; padding: 0; margin: 0; }
 .post-item {
   padding: 1.25rem 0;
   border-bottom: 1px solid var(--border);
 }
-.post-item h2 { margin: 0 0 0.35rem; font-size: 1.25rem; }
-.post-item h2 a { color: var(--ink); text-decoration: none; }
-.post-item h2 a:hover { color: var(--accent); }
-.post-item p { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.95rem; }
-.intro { color: var(--muted); font-size: 1rem; margin-bottom: 2rem; }
+.post-item:first-child { padding-top: 0.25rem; }
+.post-item h3 { margin: 0 0 0.35rem; font-size: 1.18rem; line-height: 1.38; }
+.post-item h3 a { color: var(--ink); text-decoration: none; }
+.post-item h3 a:hover { color: var(--accent); }
+.post-item .meta { margin-bottom: 0.45rem; }
+.post-item p { margin: 0; color: var(--muted); font-size: 0.94rem; }
 pre {
   background: var(--code-bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.95rem 1.1rem;
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
   overflow-x: auto;
   font-size: 0.88rem;
   line-height: 1.55;
-  margin: 1.25rem 0;
+  margin: 1.3rem 0;
 }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   background: var(--code-bg);
-  padding: 0.12rem 0.35rem;
+  padding: 0.12rem 0.36rem;
   border-radius: 4px;
-  font-size: 0.88em;
+  font-size: 0.87em;
+  color: var(--ink);
 }
 pre code { background: none; padding: 0; }
 blockquote {
@@ -303,28 +428,50 @@ blockquote {
   border-left: 3px solid var(--accent);
   color: var(--muted);
 }
-ul, ol { padding-left: 1.35rem; margin: 0 0 1.2rem; }
-li { margin-bottom: 0.45rem; }
-.table-wrap { overflow-x: auto; margin: 1.3rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0 0 1.25rem; color: var(--ink-soft); }
+li { margin-bottom: 0.48rem; }
+.table-wrap { overflow-x: auto; margin: 1.4rem 0; }
 table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-th, td { border-bottom: 1px solid var(--border); padding: 0.55rem 0.7rem; text-align: left; }
-th { color: var(--muted); font-weight: 600; }
+th, td { border-bottom: 1px solid var(--border); padding: 0.6rem 0.75rem; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.04em; }
+td { color: var(--ink-soft); }
+.media-frame {
+  margin: 1.65rem 0;
+  padding: 0;
+}
+.media-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+.media-frame figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
 hr { border: 0; border-top: 1px solid var(--border); margin: 2.2rem 0; }
 footer {
-  margin-top: 3.5rem;
-  padding-top: 1.2rem;
+  margin-top: 4rem;
+  padding-top: 1.35rem;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.85rem;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.85rem;
 }
+.footer-links { display: flex; gap: 1.15rem; flex-wrap: wrap; }
+.footer-links a { color: var(--muted); text-decoration: none; }
+.footer-links a:hover { color: var(--accent); }
 `.trim();
 
-function layout({ title, description, lang = "en", urlPath = "/", bodyHtml }) {
+function layout({ title, description, lang = "en", urlPath = "/", activeNav = "", bodyHtml }) {
   const fullUrl = `${BASE_URL}${urlPath}`;
+  const navCls = (key) => (activeNav === key ? ' class="active"' : "");
   return `<!doctype html>
 <html lang="${escHtml(lang)}">
 <head>
@@ -333,13 +480,13 @@ function layout({ title, description, lang = "en", urlPath = "/", bodyHtml }) {
   <title>${escHtml(title)}</title>
   <meta name="description" content="${escHtml(description)}">
   <link rel="canonical" href="${escHtml(fullUrl)}">
-  <link rel="alternate" type="application/rss+xml" title="Paper Lantern RSS" href="/feed.xml">
-  <meta property="og:type" content="article">
+  <link rel="alternate" type="application/rss+xml" title="Paper Lantern RSS" href="/rss.xml">
+  <meta property="og:type" content="${urlPath.startsWith("/posts/") ? "article" : "website"}">
   <meta property="og:title" content="${escHtml(title)}">
   <meta property="og:description" content="${escHtml(description)}">
   <meta property="og:url" content="${escHtml(fullUrl)}">
   <meta property="og:site_name" content="Paper Lantern">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escHtml(title)}">
   <meta name="twitter:description" content="${escHtml(description)}">
   <style>${CSS}</style>
@@ -347,23 +494,76 @@ function layout({ title, description, lang = "en", urlPath = "/", bodyHtml }) {
 <body>
   <div class="wrap">
     <header class="site-header">
-      <a class="brand" href="/">Paper Lantern</a>
+      <a class="brand" href="/"><span class="lantern-dot" aria-hidden="true"></span>Paper Lantern</a>
       <nav>
-        <a href="/">Notes</a>
-        <a href="https://github.com/Paper-Lantern/harness-maze">harness-maze</a>
+        <a href="/writing/"${navCls("writing")}>Writing</a>
+        <a href="/work/"${navCls("work")}>Work</a>
+        <a href="/about/"${navCls("about")}>About</a>
         <a href="https://github.com/Paper-Lantern">GitHub</a>
-        <a href="/feed.xml">RSS</a>
       </nav>
     </header>
     <main>${bodyHtml}</main>
     <footer>
-      <span>Paper Lantern — field logs on AI agents, tools, and undefined experiences.</span>
-      <a href="/feed.xml">RSS</a>
+      <span>&copy; 2026 Paper Lantern</span>
+      <div class="footer-links">
+        <a href="https://github.com/Paper-Lantern">GitHub</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
     </footer>
   </div>
 </body>
 </html>
 `;
+}
+
+function renderPostListItem(p) {
+  const metaParts = [
+    `<span>${escHtml(formatDate(p.date))}</span>`,
+    p.category ? `<span>${escHtml(p.category)}</span>` : "",
+    p.evidence ? `<span class="pill">${escHtml(p.evidence)}</span>` : "",
+    `<span class="pill lang">${escHtml(p.lang.toUpperCase())}</span>`,
+  ].filter(Boolean);
+
+  return `
+    <li class="post-item">
+      <h3><a href="${p.urlPath}">${escHtml(p.title)}</a></h3>
+      <div class="meta">${metaParts.join("")}</div>
+      <p>${escHtml(p.description)}</p>
+    </li>`;
+}
+
+function writeRedirect(fromPath, toPath) {
+  const dir = path.join(SITE_DIR, fromPath.replace(/^\/|\/$/g, ""));
+  fs.mkdirSync(dir, { recursive: true });
+  const target = `${BASE_URL}${toPath}`;
+  fs.writeFileSync(
+    path.join(dir, "index.html"),
+    `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Redirecting…</title>
+  <link rel="canonical" href="${escHtml(target)}">
+  <meta http-equiv="refresh" content="0; url=${escHtml(toPath)}">
+</head>
+<body>
+  <p>Redirecting to <a href="${escHtml(toPath)}">${escHtml(target)}</a>…</p>
+</body>
+</html>
+`,
+  );
+}
+
+function copyDir(src, dst) {
+  if (!fs.existsSync(src)) return;
+  fs.mkdirSync(dst, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const s = path.join(src, entry.name);
+    const d = path.join(dst, entry.name);
+    if (entry.isDirectory()) copyDir(s, d);
+    else fs.copyFileSync(s, d);
+  }
 }
 
 function build() {
@@ -376,6 +576,7 @@ function build() {
   fs.rmSync(SITE_DIR, { recursive: true, force: true });
   fs.mkdirSync(SITE_DIR, { recursive: true });
   fs.writeFileSync(path.join(SITE_DIR, ".nojekyll"), "");
+  copyDir(ASSETS_DIR, path.join(SITE_DIR, "assets"));
 
   const postFiles = fs.existsSync(POSTS_DIR)
     ? fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith(".md")).sort()
@@ -392,6 +593,8 @@ function build() {
       description: meta.description || "",
       date: meta.date || "",
       lang: meta.lang || "en",
+      category: meta.category || "",
+      evidence: meta.evidence || "",
       altSlug: meta.alt_slug || "",
       altLang: meta.alt_lang || "",
       tags: Array.isArray(meta.tags) ? meta.tags : [],
@@ -400,70 +603,171 @@ function build() {
     };
   });
 
-  posts.sort((a, b) => (b.date + b.slug).localeCompare(a.date + a.slug));
+  // Sort newest first; EN before KO on identical dates
+  posts.sort((a, b) => {
+    const d = b.date.localeCompare(a.date);
+    if (d !== 0) return d;
+    if (a.lang !== b.lang) return a.lang === "en" ? -1 : 1;
+    return a.slug.localeCompare(b.slug);
+  });
 
+  // 1. Individual post pages
   for (const post of posts) {
     const outDir = path.join(SITE_DIR, "posts", post.slug);
     fs.mkdirSync(outDir, { recursive: true });
     const altLink = post.altSlug
-      ? `<a class="pill" href="/posts/${escHtml(post.altSlug)}/">${post.altLang === "ko" ? "한국어 버전" : "English version"}</a>`
+      ? `<a class="pill lang" href="/posts/${escHtml(post.altSlug)}/">${post.altLang === "ko" ? "한국어 버전" : "English version"}</a>`
       : "";
-    const tagHtml = post.tags.map((t) => `<span class="pill">#${escHtml(t)}</span>`).join(" ");
+    const metaParts = [
+      `<span>${escHtml(formatDate(post.date))}</span>`,
+      post.category ? `<span>&middot; ${escHtml(post.category)}</span>` : "",
+      post.evidence ? `<span class="pill">${escHtml(post.evidence)}</span>` : "",
+      altLink,
+    ].filter(Boolean);
+
     const bodyHtml = `
       <article>
+        <a class="back-link" href="/writing/">&larr; Writing</a>
         <h1>${escHtml(post.title)}</h1>
-        <div class="meta">
-          <span>${escHtml(post.date)}</span>
-          ${altLink}
-          ${tagHtml}
-        </div>
+        ${post.description ? `<p class="lead">${escHtml(post.description)}</p>` : ""}
+        <div class="meta">${metaParts.join("")}</div>
         ${post.html}
       </article>
     `;
     fs.writeFileSync(
       path.join(outDir, "index.html"),
       layout({
-        title: `${post.title} — Paper Lantern`,
+        title: `${post.title} · Paper Lantern`,
         description: post.description,
         lang: post.lang,
         urlPath: post.urlPath,
+        activeNav: "writing",
         bodyHtml,
       }),
     );
   }
 
-  // Group posts by pair or list cleanly on index
-  const listHtml = posts
-    .map(
-      (p) => `
-      <li class="post-item">
-        <h2><a href="${p.urlPath}">${escHtml(p.title)}</a></h2>
-        <div class="meta">
-          <span>${escHtml(p.date)}</span>
-          <span class="pill">${escHtml(p.lang.toUpperCase())}</span>
-        </div>
-        <p>${escHtml(p.description)}</p>
-      </li>`,
-    )
-    .join("\n");
+  // Shared harness-maze showcase card
+  const hasDemoImg = fs.existsSync(path.join(ASSETS_DIR, "harness-maze-demo.png"));
+  const harnessCard = `
+    <div class="card">
+      <div class="eyebrow accent">Open Source &middot; Python CLI &amp; Claude Code Plugin</div>
+      <h3>harness-maze</h3>
+      <p class="tagline">Your CLAUDE.md is a program. Read it like one.</p>
+      <p>Reads agent instruction files (<code>CLAUDE.md</code>, <code>AGENTS.md</code>, rules, skills, hooks) and real session logs as data and algorithm, then draws one interactive map: orders without reasons, dead links, contradictions, and loops with no exit.</p>
+      ${
+        hasDemoImg
+          ? `<a class="card-preview" href="https://paper-lantern.github.io/harness-maze/tiny-shop/"><img src="/assets/harness-maze-demo.png" alt="A harness-maze map of the tiny-shop example harness"></a>`
+          : ""
+      }
+      <div class="actions">
+        <code class="cmd">uvx harness-maze . --open</code>
+        <a class="btn primary" href="https://github.com/Paper-Lantern/harness-maze">View on GitHub &rarr;</a>
+        <a class="btn" href="https://paper-lantern.github.io/harness-maze/tiny-shop/">Live interactive map</a>
+      </div>
+    </div>
+  `;
 
-  const indexBody = `
-    <h1>Field Logs &amp; Tools</h1>
-    <p class="intro">Empirical notes on building with AI agents, auditing instruction harnesses, and crafting undefined experiences — by Paper Lantern.</p>
-    <ul class="post-list">${listHtml}</ul>
+  // 2. Home page (/)
+  const homeBody = `
+    <section class="hero">
+      <h1>Building with AI agents — and auditing what breaks.</h1>
+      <p>I design the rules, pipelines, and tools that let a small crew of AI agents ship real software, and write empirical notes on what breaks, what survives, and how to build undefined experiences.</p>
+    </section>
+
+    <section class="section">
+      <div class="eyebrow">Featured project</div>
+      ${harnessCard}
+    </section>
+
+    <section class="section">
+      <div class="eyebrow">Recent writing</div>
+      <ul class="post-list">${posts.map(renderPostListItem).join("\n")}</ul>
+    </section>
+
+    <section class="section">
+      <div class="eyebrow">Follow &amp; code</div>
+      <p>Open-source tools, reproducible benchmarks, and field logs live on <a href="https://github.com/Paper-Lantern">GitHub</a>. Subscribe via <a href="/rss.xml">RSS</a> or read the machine index at <a href="/llms.txt">llms.txt</a>.</p>
+    </section>
   `;
   fs.writeFileSync(
     path.join(SITE_DIR, "index.html"),
     layout({
-      title: "Paper Lantern — Field Logs & Tools",
-      description: "Empirical notes on AI agents, open-source tools like harness-maze, and crafting undefined experiences.",
+      title: "Paper Lantern · Building with AI agents, tools, and undefined experiences",
+      description: "Empirical notes on AI agent harnesses, open-source tools like harness-maze, and building undefined experiences.",
       lang: "en",
       urlPath: "/",
-      bodyHtml: indexBody,
+      bodyHtml: homeBody,
     }),
   );
 
-  // RSS feed
+  // 3. Writing archive (/writing/)
+  fs.mkdirSync(path.join(SITE_DIR, "writing"), { recursive: true });
+  fs.writeFileSync(
+    path.join(SITE_DIR, "writing", "index.html"),
+    layout({
+      title: "Writing · Paper Lantern",
+      description: "Empirical notes, methods, and field logs on AI agent harnesses and interactive tools.",
+      lang: "en",
+      urlPath: "/writing/",
+      activeNav: "writing",
+      bodyHtml: `
+        <h1>Writing</h1>
+        <p class="lead">Empirical observations and methods from building with AI agents — what looked busy, what broke, and what survived measurement.</p>
+        <ul class="post-list">${posts.map(renderPostListItem).join("\n")}</ul>
+      `,
+    }),
+  );
+
+  // 4. Work page (/work/)
+  fs.mkdirSync(path.join(SITE_DIR, "work"), { recursive: true });
+  fs.writeFileSync(
+    path.join(SITE_DIR, "work", "index.html"),
+    layout({
+      title: "Work · Paper Lantern",
+      description: "Open-source tools and experiments from Paper Lantern, including harness-maze.",
+      lang: "en",
+      urlPath: "/work/",
+      activeNav: "work",
+      bodyHtml: `
+        <h1>Work</h1>
+        <p class="lead">Small, zero-dependency tools and experiments extracted from real agent workflows.</p>
+        ${harnessCard}
+        <div class="card">
+          <div class="eyebrow">Ongoing</div>
+          <h3>Agent harnesses &amp; interactive experience prototypes</h3>
+          <p>Most of what I build lives in the layer between human intent and model execution: instruction linters, reproducible evaluation benches, and small interactive experiments exploring undefined experiences. Tools that hold up in daily use get extracted and open-sourced on <a href="https://github.com/Paper-Lantern">GitHub</a>.</p>
+        </div>
+      `,
+    }),
+  );
+
+  // 5. About page (/about/)
+  fs.mkdirSync(path.join(SITE_DIR, "about"), { recursive: true });
+  fs.writeFileSync(
+    path.join(SITE_DIR, "about", "index.html"),
+    layout({
+      title: "About · Paper Lantern",
+      description: "About Paper Lantern — systems, instruction harnesses, and tools for building undefined experiences with AI agents.",
+      lang: "en",
+      urlPath: "/about/",
+      activeNav: "about",
+      bodyHtml: `
+        <h1>About</h1>
+        <p>I build interactive software, small tools, and the systems that let AI agents help ship them.</p>
+        <p>Most of my work is the unglamorous layer around the model: the rule files agents read, the order they read them in, the checks that catch them when they drift, and the logs that show where a day of work actually went. When that layer is wrong, agents look busy and ship nothing. When it is right, one person can run a team and focus on creating undefined experiences instead of babysitting machinery.</p>
+        <p>Treating agent instruction sets as programs — algorithm plus data — and drawing them as flowcharts turned out to be the fastest way I have found to see contradictions, dead links, and loops with no exit. That map became <a href="https://github.com/Paper-Lantern/harness-maze">harness-maze</a>.</p>
+        <p>If you are building with agents and something feels stuck, open an issue or join a discussion on <a href="https://github.com/Paper-Lantern">github.com/Paper-Lantern</a>.</p>
+      `,
+    }),
+  );
+
+  // 6. Legacy redirects
+  for (const r of LEGACY_REDIRECTS) {
+    writeRedirect(r.from, r.to);
+  }
+
+  // 7. RSS feeds (/rss.xml and /feed.xml)
   const rssItems = posts
     .map(
       (p) => `
@@ -476,22 +780,67 @@ function build() {
     </item>`,
     )
     .join("");
-  fs.writeFileSync(
-    path.join(SITE_DIR, "feed.xml"),
-    `<?xml version="1.0" encoding="UTF-8"?>
+  const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
     <title>Paper Lantern</title>
     <link>${BASE_URL}/</link>
-    <description>Field logs, open-source tools, and essays from Paper Lantern.</description>
+    <description>Empirical notes, open-source tools, and field logs from Paper Lantern.</description>
     ${rssItems}
   </channel>
 </rss>
-`,
-  );
+`;
+  fs.writeFileSync(path.join(SITE_DIR, "rss.xml"), rssXml);
+  fs.writeFileSync(path.join(SITE_DIR, "feed.xml"), rssXml);
 
-  // Sitemap
-  const urls = [`${BASE_URL}/`, ...posts.map((p) => `${BASE_URL}${p.urlPath}`)];
+  // 8. llms.txt
+  const byCategory = (cat) => posts.filter((p) => p.category === cat);
+  const obsLines = byCategory("Observations")
+    .map((p) => `- [${p.title}](${BASE_URL}${p.urlPath}): ${p.description}`)
+    .join("\n");
+  const methodLines = byCategory("Methods")
+    .map((p) => `- [${p.title}](${BASE_URL}${p.urlPath}): ${p.description}`)
+    .join("\n");
+  const otherLines = posts
+    .filter((p) => p.category !== "Observations" && p.category !== "Methods")
+    .map((p) => `- [${p.title}](${BASE_URL}${p.urlPath}): ${p.description}`)
+    .join("\n");
+
+  const llmsTxt = `# Paper Lantern
+
+> Empirical notes on building with AI agents, auditing instruction harnesses, and creating undefined experiences.
+
+Code: https://github.com/Paper-Lantern
+
+## Projects
+
+- [harness-maze](https://github.com/Paper-Lantern/harness-maze): Zero-dependency Python CLI and Claude Code plugin that reads agent instruction files (CLAUDE.md, AGENTS.md, rules, skills, hooks) as algorithm plus data and renders one interactive map of directives without reasons, dead links, contradictions, and exitless loops.
+
+## Observations
+
+${obsLines}
+
+## Methods
+
+${methodLines}
+${otherLines ? `\n## Notes\n\n${otherLines}\n` : ""}
+## Optional
+
+- [Writing](${BASE_URL}/writing/)
+- [Work](${BASE_URL}/work/)
+- [About](${BASE_URL}/about/)
+- [RSS](${BASE_URL}/rss.xml)
+`;
+  fs.writeFileSync(path.join(SITE_DIR, "llms.txt"), llmsTxt.trim() + "\n");
+
+  // 9. Sitemap
+  const urls = [
+    `${BASE_URL}/`,
+    `${BASE_URL}/writing/`,
+    `${BASE_URL}/work/`,
+    `${BASE_URL}/about/`,
+    ...posts.map((p) => `${BASE_URL}${p.urlPath}`),
+  ];
   fs.writeFileSync(
     path.join(SITE_DIR, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>

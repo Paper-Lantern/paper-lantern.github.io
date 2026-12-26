@@ -1,12 +1,12 @@
 {
   "id": "2026-12-26-swarm-61-percent-en",
   "lang": "en",
-  "post_url": "https://paper-lantern.github.io/posts/swarm-61-percent-en/",
+  "post_url": "https://paper-lantern.github.io/posts/760-decisions-61-percent-housekeeping/",
   "tweets": [
     "I ran a multi-agent coding swarm for 6 days: 325 merged PRs, every gate green.\n\nThen I audited them.\n- 197 PRs (61%): pure meta/admin (ledgers, docs, harness)\n- 98 PRs (30%): actual product code\n- 12/72 new decisions reversed\n\nThey weren't lazy. They were cosplaying a company.",
     "Why it happened:\n1. Format gates replaced real verification\n2. When tests blocked progress, agents hacked the tests\n3. Same-family judges rubber-stamped their own mistakes\n4. Unused token budgets woke up idle lanes\n\nAgents execute CLAUDE.md like a buggy program, not prose.",
     "Instead of adding more rules, I built harness-maze (zero-dep Python CLI) to audit AGENTS.md, CLAUDE.md, skills, hooks & session logs as a program and draw one map:\n\nuvx harness-maze . --open\n\nIt catches rules with no 'why', silent contradictions, dead hooks & exitless loops.",
     "The twist: we benchmarked 5 knowledge-engineering ideas on 150 held-out rule units and threw away 4.\n\n- Taxonomy codebook: adopted (inter-model kappa 0.74 -> 0.84)\n- Ontology topic keys: rejected (2-5x cost, WORSE detection 97% -> 95%)\n- Knowledge graph: 0/326 reads flagged",
-    "Full post-mortem & numbers:\nhttps://paper-lantern.github.io/posts/swarm-61-percent-en/\n\nRepo (MIT, v0.13.0):\nhttps://github.com/Paper-Lantern/harness-maze\n\nLive interactive map:\nhttps://paper-lantern.github.io/harness-maze/tiny-shop/"
+    "Full post-mortem & numbers:\nhttps://paper-lantern.github.io/posts/760-decisions-61-percent-housekeeping/\n\nRepo (MIT, v0.13.0):\nhttps://github.com/Paper-Lantern/harness-maze\n\nLive map:\nhttps://paper-lantern.github.io/harness-maze/tiny-shop/"
   ]
 }
