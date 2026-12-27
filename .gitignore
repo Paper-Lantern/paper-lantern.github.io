@@ -4,3 +4,4 @@ _site/
 .publish-deny.local.txt
 node_modules/
 .DS_Store
+.ax-cache/

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "site-builder",
+    "name": "Static site builder",
+    "aka": ["build.mjs", "static site", "llms.txt", "RSS"],
+    "search": ["build", "site", "_site", "Writing", "Work", "About"],
+    "meaning": "Builds https://paper-lantern.github.io/ static pages (home, Writing, Work, About, RSS, and llms.txt) into _site/ from Markdown posts and assets.",
+    "where": ["tools/build.mjs", "CLAUDE.md", "README.md"],
+    "related": ["published-posts", "security-gate"]
+  },
+  {
+    "id": "security-gate",
+    "name": "Security gate",
+    "aka": ["security-gate.mjs", "PUBLISH_DENY_FILE", "secret scan"],
+    "search": ["security", "public safety", "deny list", "scan", "gate"],
+    "meaning": "Scans public content and outbound social payloads for secrets, personal details, local paths, and optional local PUBLISH_DENY_FILE terms before building or publishing.",
+    "where": ["tools/security-gate.mjs", "CLAUDE.md"],
+    "related": ["public-hygiene", "site-builder", "social-publishers"]
+  },
+  {
+    "id": "social-publishers",
+    "name": "Social publishers",
+    "aka": ["post-bsky.mjs", "post-devto.mjs", "post-x.mjs", "social CLIs"],
+    "search": ["Bluesky", "Dev.to", "X", "300 graphemes", "280", "dry-run", "thread"],
+    "meaning": "Free-API publishing CLIs for Bluesky (300-grapheme check and URL facets), Dev.to (frontmatter, tags, canonical URL), and optional X (280 weighted chars). Each supports --dry-run and invokes security-gate.mjs.",
+    "where": ["tools/post-bsky.mjs", "tools/post-devto.mjs", "tools/post-x.mjs", "social/"],
+    "related": ["security-gate", "published-posts"]
+  },
+  {
+    "id": "published-posts",
+    "name": "Published posts",
+    "aka": ["essays", "field logs", "Writing"],
+    "search": ["posts", "Markdown", "agent engineering", "tooling", "housekeeping"],
+    "meaning": "Public non-game essays and engineering field logs published under Paper Lantern, covering agent rules, tooling, and empirical observations.",
+    "where": ["posts/", "README.md"],
+    "related": ["site-builder", "social-publishers", "public-hygiene"]
+  },
+  {
+    "id": "public-hygiene",
+    "name": "Public hygiene",
+    "aka": ["public scope", "honest empirics"],
+    "search": ["hygiene", "verified measurements", "open-source"],
+    "meaning": "Scope boundary for this public repository: honest verified measurements, open-source tools, and non-game engineering essays with no personal details, secrets, or local paths.",
+    "where": ["CLAUDE.md", "tools/security-gate.mjs"],
+    "related": ["security-gate", "published-posts"]
+  }
+]
