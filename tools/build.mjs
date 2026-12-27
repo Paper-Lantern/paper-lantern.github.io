@@ -657,7 +657,7 @@ function build() {
       <p class="tagline">Stop coding agents from resurrecting deprecated designs &mdash; zero JSON required.</p>
       <p>Zero-dependency Node.js 18+ decision &amp; context ledger. Parses existing MADR/Nygard ADRs and YAML frontmatter directly to hide retired designs, auto-forward replacements, federate sibling repos with owner-side privacy boundaries, and benchmark retrieval against <code>grep</code>.</p>
       <div class="actions">
-        <code class="cmd">npx github:Paper-Lantern/ax-ledger#v0.1.0 search "auth"</code>
+        <code class="cmd">npx --yes --allow-git=root github:Paper-Lantern/ax-ledger#v0.1.1 search "auth"</code>
         <a class="btn primary" href="https://github.com/Paper-Lantern/ax-ledger">View on GitHub &rarr;</a>
         <a class="btn" href="/ax-ledger/">Live interactive map</a>
         <a class="btn" href="/posts/ax-ledger-zero-json-decision-lifecycle/">Benchmarks</a>

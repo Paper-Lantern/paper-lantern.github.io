@@ -19,7 +19,7 @@ const BUILTIN_PATTERNS = [
   { name: "api-secret-token", re: /\b(?:sk-[A-Za-z0-9_-]{20,}|github_pat_[A-Za-z0-9_]{20,}|gh[opsu]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|xox[baprs]-[A-Za-z0-9-]{10,})\b/g },
 ];
 
-const IGNORE_DIRS = new Set([".git", "_site", "node_modules"]);
+const IGNORE_DIRS = new Set([".git", "_site", "node_modules", ".ax-cache"]);
 const SCAN_EXTS = new Set([".md", ".json", ".html", ".txt", ".xml", ".mjs", ".js", ".yml", ".yaml"]);
 
 function loadDenyTerms() {

@@ -60,7 +60,7 @@ tags: [aiagents, contextengineering, mcp, opensource]
 | `ax` (전체, 절·파일 단위) | 0.944 | 1 | 1 | 0.972 | 0 |
 
 - **교차 저장소 연합 (6문항):** `R@1 = 1`, `R@3 = 1`, `MRR = 1`, 실존 `openPath` `59 / 59`, 프라이버시 유출 `0`.
-- **지연 · 크기:** 콜드 색인(4개 저장소) `103 ms`, 캐시 로드 `14.5 ms`, 저장소별 질의 p50/p95 `29.08 ms / 37.47 ms`, `ax brief --with-peers` `223 ms` (`135 tok` vs 상시 지침 `164 tok`, 코퍼스 참고 총량 `82,195 tok`).
+- **지연 · 크기 (환경에 따라 달라지는 실측 시간):** 콜드 색인(4개 저장소) `103 ms`, 캐시 로드 `14.5 ms`, 저장소별 질의 p50/p95 `29.08 ms / 37.47 ms`, `ax brief --with-peers` `223 ms` (`135 tok` vs 상시 지침 `164 tok`, 코퍼스 참고 총량 `82,195 tok`).
 
 ## 절제 실험이 실제로 보여 준 것 (카드가 손해 본 경우까지)
 
@@ -74,7 +74,7 @@ tags: [aiagents, contextengineering, mcp, opensource]
 
 ## 솔직한 한계와 다른 도구가 맞는 경우
 
-`ax-ledger`는 의도적으로 작다(Node.js 18+ 표준 모듈만 사용, 테스트 `34/34` 통과, 파일 `22`개 / `~68.5 KB` 타르볼).
+`ax-ledger`는 의도적으로 작다(Node.js 18+ 표준 모듈만 사용, 테스트 `38/38` 통과, 파일 `22`개 / `~71 KB` 타르볼).
 
 - 소스 코드의 정규식·식별자 검색에는 **`rg`**가 낫다.
 - 비정형 메모에서 로컬 벡터·시맨틱 재정렬이 필요하면 **`qmd`**(SQLite FTS5 + 로컬 GGUF)가 더 맞다.
@@ -90,16 +90,14 @@ tags: [aiagents, contextengineering, mcp, opensource]
 로컬 저장소에서 설정 파일 없이 바로 실행할 수도 있다(임시 캐시는 저장소 밖에 둔다).
 
 ```bash
-# GitHub Release 타르볼로 바로 실행 (npm 12+에서는 --allow-remote=root 추가)
-npx --yes https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.0/ax-ledger-0.1.0.tgz --root . 찾기 "인증"
-
-# 또는 한 번 전역 설치 (npm 12+에서는 --allow-remote=root 추가, 또는 curl로 로컬 저장 후 설치)
-npm i -g https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.0/ax-ledger-0.1.0.tgz
+# GitHub Release 타르볼로 범용 전역 설치 (npm 10/11/12+ 공통)
+curl -fsSLO https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.1/ax-ledger-0.1.1.tgz && npm i -g ./ax-ledger-0.1.1.tgz
 ax-ledger --root . 브리핑 "웹훅 재시도"
 ax-ledger --root . 지도 --out ax-map.html
 
-# Git 지정자로 실행 (npm 12+에서는 --allow-git=root 추가)
-npx --yes github:Paper-Lantern/ax-ledger#v0.1.0 --root . 찾기 "인증"
+# 설치 없는 단발 실행 (npm 10/11에서는 --allow-remote=root / --allow-git=root 생략 가능)
+npx --yes --allow-remote=root https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.1/ax-ledger-0.1.1.tgz --root . 찾기 "인증"
+npx --yes --allow-git=root github:Paper-Lantern/ax-ledger#v0.1.1 --root . 찾기 "인증"
 ```
 
 소스와 재현 벤치마크는 [GitHub](https://github.com/Paper-Lantern/ax-ledger)에 있다. 상시 지침의 비대함과 모순은 [harness-maze](https://github.com/Paper-Lantern/harness-maze)로, pull 기반 결정 검색과 폐기 부활 방지는 `ax-ledger`로 나눠 측정하면 된다.

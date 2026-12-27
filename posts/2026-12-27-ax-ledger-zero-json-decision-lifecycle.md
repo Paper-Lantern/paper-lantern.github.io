@@ -60,7 +60,7 @@ All benchmarks run deterministically with zero network calls. Zero-config and fl
 | `ax` (full, section & file) | 0.944 | 1 | 1 | 0.972 | 0 |
 
 - **Federation (6 cross-repo queries):** `R@1 = 1`, `R@3 = 1`, `MRR = 1`, verified `openPath` `59 / 59`, privacy canary leaks `0`.
-- **Latency & footprint:** cold index build (4 repos) `103 ms`, warm cache load `14.5 ms`, per-repo local query p50/p95 `29.08 ms / 37.47 ms`, `ax brief --with-peers` `223 ms` (`135 tok` vs `164 tok` always-on; corpus reference `82,195 tok`).
+- **Latency & footprint (machine-dependent wall-clock timing):** cold index build (4 repos) `103 ms`, warm cache load `14.5 ms`, per-repo local query p50/p95 `29.08 ms / 37.47 ms`, `ax brief --with-peers` `223 ms` (`135 tok` vs `164 tok` always-on; corpus reference `82,195 tok`).
 
 ## What the ablations actually showed (including where cards hurt)
 
@@ -74,7 +74,7 @@ That is why `ax init` prints a Decision Lifecycle Audit instead of auto-generati
 
 ## Honest limits and when to use something else
 
-`ax-ledger` is deliberately small: Node.js 18+ stdlib only, `34/34` tests passing, `22` files (`~68.5 KB` tarball). It is not trying to replace everything:
+`ax-ledger` is deliberately small: Node.js 18+ stdlib only, `38/38` tests passing, `22` files (`~71 KB` tarball). It is not trying to replace everything:
 
 - If you need raw regex or literal identifier search across source code, use **`rg`**.
 - If you need local semantic/vector reranking over unstructured prose notes, **`qmd`** (SQLite FTS5 + local GGUF) is a better fit.
@@ -90,16 +90,14 @@ Explore the `acme-workspace` output directly in your browser with the [live inte
 To run locally on any repository with zero config (the disposable cache stays outside your repo):
 
 ```bash
-# One-shot run via the GitHub Release tarball (on npm 12+, add --allow-remote=root)
-npx --yes https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.0/ax-ledger-0.1.0.tgz --root . search "auth"
-
-# Or install globally once (on npm 12+, add --allow-remote=root, or curl the .tgz first)
-npm i -g https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.0/ax-ledger-0.1.0.tgz
+# Universal install via the GitHub Release tarball (works on npm 10/11/12+)
+curl -fsSLO https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.1/ax-ledger-0.1.1.tgz && npm i -g ./ax-ledger-0.1.1.tgz
 ax-ledger --root . brief "webhook retries"
 ax-ledger --root . map --out ax-map.html
 
-# Or via Git specifier (on npm 12+, add --allow-git=root)
-npx --yes github:Paper-Lantern/ax-ledger#v0.1.0 --root . search "auth"
+# One-shot runs (flags target npm 12+ defaults; npm 10/11 users can omit --allow-remote=root / --allow-git=root)
+npx --yes --allow-remote=root https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.1/ax-ledger-0.1.1.tgz --root . search "auth"
+npx --yes --allow-git=root github:Paper-Lantern/ax-ledger#v0.1.1 --root . search "auth"
 ```
 
 Source, reproducible benchmarks, and docs are on [GitHub](https://github.com/Paper-Lantern/ax-ledger). Pair it with [harness-maze](https://github.com/Paper-Lantern/harness-maze) to measure both sides of your agent context: always-on instruction bloat and pull-based decision retrieval.
