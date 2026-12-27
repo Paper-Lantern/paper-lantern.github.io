@@ -14,9 +14,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const BUILTIN_PATTERNS = [
   { name: "windows-abs-path", re: /\b[A-Za-z]:\\[^\s"'`]+/g },
-  { name: "unix-home-path", re: /\/(?:Users|home)\/[A-Za-z0-9._-]+\//g },
+  { name: "unix-home-path", re: /\/(?:Users|home)\/[A-Za-z0-9._-]+(?:\/|\b)/g },
   { name: "email-address", re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g },
-  { name: "api-secret-token", re: /\b(?:sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|xox[baprs]-[A-Za-z0-9-]{10,})\b/g },
+  { name: "api-secret-token", re: /\b(?:sk-[A-Za-z0-9_-]{20,}|github_pat_[A-Za-z0-9_]{20,}|gh[opsu]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|xox[baprs]-[A-Za-z0-9-]{10,})\b/g },
 ];
 
 const IGNORE_DIRS = new Set([".git", "_site", "node_modules"]);
@@ -82,7 +82,7 @@ export function runSecurityGate({ quiet = false } = {}) {
           // Allow example placeholder paths in CLAUDE.md and GitHub noreply addresses
           if (rel === "CLAUDE.md" && m[0].includes("/path/to/")) continue;
           if (pat.name === "email-address" && m[0].endsWith("@users.noreply.github.com")) continue;
-          findings.push({ file: rel, line: idx + 1, rule: pat.name, match: m[0] });
+          findings.push({ file: rel, line: idx + 1, rule: pat.name, match: "[REDACTED]" });
         }
       }
       const lower = line.toLowerCase();

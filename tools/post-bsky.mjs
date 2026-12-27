@@ -79,7 +79,7 @@ async function main() {
 
   const fullPath = path.resolve(ROOT, fileArg);
   const spec = JSON.parse(fs.readFileSync(fullPath, "utf8"));
-  const items = spec.posts || spec.tweets;
+  const items = (Array.isArray(spec.posts) && spec.posts.length) ? spec.posts : spec.tweets;
   if (!spec.id || !Array.isArray(items) || items.length === 0) {
     console.error("POST_BSKY_ERROR: JSON must contain { id, posts: [...] } (or tweets)");
     process.exit(2);
