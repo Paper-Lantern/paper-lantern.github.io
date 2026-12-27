@@ -1,0 +1,31 @@
+{
+  "name": "paper-lantern.github.io search eval",
+  "version": 1,
+  "cases": [
+    {
+      "id": "pub01",
+      "q": "security-gate",
+      "expect": ["ontology/concepts/core.json#Security gate", "CLAUDE.md"]
+    },
+    {
+      "id": "pub02",
+      "q": "static site build llms.txt",
+      "expect": ["ontology/concepts/core.json#Static site builder", "CLAUDE.md", "README.md"]
+    },
+    {
+      "id": "pub03",
+      "q": "Bluesky thread 300 graphemes",
+      "expect": ["ontology/concepts/core.json#Social publishers", "CLAUDE.md"]
+    },
+    {
+      "id": "pub04",
+      "q": "agent rules program",
+      "expect": ["posts/2026-12-02-your-agent-rules-are-a-program.md"]
+    },
+    {
+      "id": "pub05",
+      "q": "61 percent housekeeping",
+      "expect": ["posts/2026-12-15-760-decisions-61-percent-housekeeping.md"]
+    }
+  ]
+}
