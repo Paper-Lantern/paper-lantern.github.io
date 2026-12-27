@@ -17,7 +17,6 @@ const BUILTIN_PATTERNS = [
   { name: "unix-home-path", re: /\/(?:Users|home)\/[A-Za-z0-9._-]+\//g },
   { name: "email-address", re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g },
   { name: "api-secret-token", re: /\b(?:sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|xox[baprs]-[A-Za-z0-9-]{10,})\b/g },
-  { name: "private-self-dir", re: /\b(?:Robin_Soul|self\/now-me\.md|self\/observations\.md)\b/g },
 ];
 
 const IGNORE_DIRS = new Set([".git", "_site", "node_modules"]);

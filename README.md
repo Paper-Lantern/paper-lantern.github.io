@@ -12,5 +12,7 @@ Requires Node.js 18+ (zero runtime dependencies).
 ```bash
 node tools/security-gate.mjs
 node tools/build.mjs
-node tools/post-x.mjs social/<thread>.json --dry-run
+node tools/post-bsky.mjs social/<thread>.json --dry-run
+node tools/post-devto.mjs posts/<post>.md --dry-run
+node tools/post-x.mjs social/<thread>.json --dry-run   # optional
 ```

@@ -22,3 +22,11 @@ node tools/post-devto.mjs posts/<file>.md --dry-run               # Validate Dev
 node tools/post-devto.mjs posts/<file>.md                         # Publish article to Dev.to (free API)
 node tools/post-x.mjs social/<file>.json --dry-run                # Validate optional X thread
 ```
+
+## Notes on Metadata & Schemas
+
+- **`ontology/`:** Passive public-only concept metadata (`ontology/ax.json`, `ontology/concepts/core.json`, `ontology/search_evals.json`) with `"peers": []` and zero references to private repositories.
+- **Secondary deny sources:** Besides `PUBLISH_DENY_FILE`, `tools/security-gate.mjs` checks gitignored `.publish-deny.local.txt` (if present) and comma-separated `PUBLISH_DENY_TERMS`.
+- **`posts/*.md` frontmatter keys:** `title`, `slug`, `date`, `lang`, `category`, `description`, `tags` (optional: `alt_slug`, `alt_lang`, `evidence`).
+- **`social/*.json` keys:** `id`, `lang`, `post_url`, `posts` (array of thread items; `tweets` accepted for optional `post-x.mjs`).
+
