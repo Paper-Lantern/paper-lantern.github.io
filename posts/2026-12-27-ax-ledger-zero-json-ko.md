@@ -90,16 +90,16 @@ tags: [aiagents, contextengineering, mcp, opensource]
 로컬 저장소에서 설정 파일 없이 바로 실행할 수도 있다(임시 캐시는 저장소 밖에 둔다).
 
 ```bash
-# GitHub Release 타르볼로 바로 실행 (npm allow-git=none 환경에서도 동작)
+# GitHub Release 타르볼로 바로 실행 (npm 12+에서는 --allow-remote=root 추가)
 npx --yes https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.0/ax-ledger-0.1.0.tgz --root . 찾기 "인증"
 
-# 또는 한 번 전역 설치
+# 또는 한 번 전역 설치 (npm 12+에서는 --allow-remote=root 추가, 또는 curl로 로컬 저장 후 설치)
 npm i -g https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.0/ax-ledger-0.1.0.tgz
 ax-ledger --root . 브리핑 "웹훅 재시도"
 ax-ledger --root . 지도 --out ax-map.html
 
-# git fetch가 허용된 환경이라면 github: 지정자로도 실행 가능
-npx github:Paper-Lantern/ax-ledger#v0.1.0 --root . 찾기 "인증"
+# Git 지정자로 실행 (npm 12+에서는 --allow-git=root 추가)
+npx --yes github:Paper-Lantern/ax-ledger#v0.1.0 --root . 찾기 "인증"
 ```
 
 소스와 재현 벤치마크는 [GitHub](https://github.com/Paper-Lantern/ax-ledger)에 있다. 상시 지침의 비대함과 모순은 [harness-maze](https://github.com/Paper-Lantern/harness-maze)로, pull 기반 결정 검색과 폐기 부활 방지는 `ax-ledger`로 나눠 측정하면 된다.

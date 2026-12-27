@@ -90,16 +90,16 @@ Explore the `acme-workspace` output directly in your browser with the [live inte
 To run locally on any repository with zero config (the disposable cache stays outside your repo):
 
 ```bash
-# One-shot run via the GitHub Release tarball (works even when npm allow-git=none)
+# One-shot run via the GitHub Release tarball (on npm 12+, add --allow-remote=root)
 npx --yes https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.0/ax-ledger-0.1.0.tgz --root . search "auth"
 
-# Or install globally once
+# Or install globally once (on npm 12+, add --allow-remote=root, or curl the .tgz first)
 npm i -g https://github.com/Paper-Lantern/ax-ledger/releases/download/v0.1.0/ax-ledger-0.1.0.tgz
 ax-ledger --root . brief "webhook retries"
 ax-ledger --root . map --out ax-map.html
 
-# Or via Git specifier when git fetching is enabled
-npx github:Paper-Lantern/ax-ledger#v0.1.0 --root . search "auth"
+# Or via Git specifier (on npm 12+, add --allow-git=root)
+npx --yes github:Paper-Lantern/ax-ledger#v0.1.0 --root . search "auth"
 ```
 
 Source, reproducible benchmarks, and docs are on [GitHub](https://github.com/Paper-Lantern/ax-ledger). Pair it with [harness-maze](https://github.com/Paper-Lantern/harness-maze) to measure both sides of your agent context: always-on instruction bloat and pull-based decision retrieval.
