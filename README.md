@@ -3,7 +3,7 @@
 Field logs, open-source tools, and essays on building with AI agents and designing undefined experiences.
 
 - **Site:** https://paper-lantern.github.io/
-- **Tools:** [`harness-maze`](https://github.com/Paper-Lantern/harness-maze)
+- **Tools:** [`ax-ledger`](https://github.com/Paper-Lantern/ax-ledger) ([live demo](https://paper-lantern.github.io/ax-ledger/)) · [`harness-maze`](https://github.com/Paper-Lantern/harness-maze)
 
 ## Local Build & Checks
 

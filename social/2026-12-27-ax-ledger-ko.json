@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-27-ax-ledger-ko",
+  "lang": "ko",
+  "post_url": "https://paper-lantern.github.io/posts/ax-ledger-zero-json-ko/",
+  "posts": [
+    "비대한 CLAUDE.md를 덜어 내면 에이전트는 검색으로 맥락을 찾는데, grep은 폐기된 ADR과 현행 ADR을 똑같이 보여 줍니다.\n\n그래서 ax-ledger를 공개했습니다(MIT, 무의존성 Node 18+ CLI·MCP 서버). 시작할 때 JSON 개념 카드가 0장이어도 됩니다.",
+    "4개 저장소·마크다운 192개 Forgemesh 벤치마크(로컬 54 + 연합 6문항):\n- grep: R@1 0.667, 함정 26개\n- BM25 단독: R@1 0.481, 함정 23개\n- ax zero-config(카드 0장, 생애주기 ON): R@1 1, 함정 0개",
+    "절제 실험의 솔직한 결과:\n- acme-workspace 한영 별칭 질의는 카드 덕분에 R@1이 0.786 -> 0.964로 올랐습니다.\n- Forgemesh에서는 카드 3장이 대상 ADR보다 앞서 R@1이 1 -> 0.944로 내려갔습니다.\n- 클리크 동의어는 0.907로 더 떨어졌습니다.",
+    "멀티레포 연합은 외부 셸 실행 없이 인프로세스로 동작하며, 소유자 측 private_kinds/export_kinds가 limit 적용 전에 작동합니다.\n\nopenPath 검증(33/33, 59/59), 유출 0건, 내장 eval로 grep 대비 회귀를 막습니다.",
+    "실측 글:\nhttps://paper-lantern.github.io/posts/ax-ledger-zero-json-ko/\n\n라이브 지도 데모:\nhttps://paper-lantern.github.io/ax-ledger/\n\nGitHub (v0.1.0):\nhttps://github.com/Paper-Lantern/ax-ledger"
+  ],
+  "tweets": [
+    "CLAUDE.md를 줄이면 에이전트는 검색으로 맥락을 찾는데, grep은 폐기 ADR과 현행 ADR을 구분 못 합니다.\n\nax-ledger를 공개했습니다(MIT, 무의존성 Node 18+ CLI·MCP). 시작할 때 JSON 카드가 0장이어도 됩니다.",
+    "4개 저장소·192개 문서 Forgemesh 실측(로컬 54 + 연합 6):\n- grep: R@1 0.667, 함정 26\n- BM25 단독: R@1 0.481, 함정 23\n- ax zero-config(카드 0장, 생애주기 ON): R@1 1, 함정 0",
+    "솔직한 절제 실험 결과:\n- acme-workspace 별칭 질의: 카드 추가 0.786→0.964\n- Forgemesh: 카드 3장이 ADR을 앞서 1→0.944\n- 클리크 동의어: 0.907로 하락(단방향 0.944 유지)",
+    "연합 검색은 인프로세스로 동작하고, 소유자 측 private_kinds/export_kinds가 limit 전에 걸립니다. openPath 33/33·59/59 검증, 유출 0, 내장 eval 지원.",
+    "글:\nhttps://paper-lantern.github.io/posts/ax-ledger-zero-json-ko/\n\n지도 데모:\nhttps://paper-lantern.github.io/ax-ledger/\n\nGitHub (v0.1.0):\nhttps://github.com/Paper-Lantern/ax-ledger"
+  ]
+}

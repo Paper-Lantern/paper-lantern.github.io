@@ -14,6 +14,7 @@ import { runSecurityGate } from "./security-gate.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const POSTS_DIR = path.join(ROOT, "posts");
 const ASSETS_DIR = path.join(ROOT, "assets");
+const DEMOS_DIR = path.join(ROOT, "demos");
 const SITE_DIR = path.join(ROOT, "_site");
 const BASE_URL = "https://paper-lantern.github.io";
 
@@ -577,6 +578,7 @@ function build() {
   fs.mkdirSync(SITE_DIR, { recursive: true });
   fs.writeFileSync(path.join(SITE_DIR, ".nojekyll"), "");
   copyDir(ASSETS_DIR, path.join(SITE_DIR, "assets"));
+  copyDir(DEMOS_DIR, SITE_DIR);
 
   const postFiles = fs.existsSync(POSTS_DIR)
     ? fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith(".md")).sort()
@@ -647,7 +649,22 @@ function build() {
     );
   }
 
-  // Shared harness-maze showcase card
+  // Shared showcase cards
+  const axCard = `
+    <div class="card">
+      <div class="eyebrow accent">Open Source &middot; Zero-Dep Node 18+ CLI &amp; MCP Server</div>
+      <h3>ax-ledger</h3>
+      <p class="tagline">Stop coding agents from resurrecting deprecated designs &mdash; zero JSON required.</p>
+      <p>Zero-dependency Node.js 18+ decision &amp; context ledger. Parses existing MADR/Nygard ADRs and YAML frontmatter directly to hide retired designs, auto-forward replacements, federate sibling repos with owner-side privacy boundaries, and benchmark retrieval against <code>grep</code>.</p>
+      <div class="actions">
+        <code class="cmd">npx github:Paper-Lantern/ax-ledger#v0.1.0 search "auth"</code>
+        <a class="btn primary" href="https://github.com/Paper-Lantern/ax-ledger">View on GitHub &rarr;</a>
+        <a class="btn" href="/ax-ledger/">Live interactive map</a>
+        <a class="btn" href="/posts/ax-ledger-zero-json-decision-lifecycle/">Benchmarks</a>
+      </div>
+    </div>
+  `;
+
   const hasDemoImg = fs.existsSync(path.join(ASSETS_DIR, "harness-maze-demo.png"));
   const harnessCard = `
     <div class="card">
@@ -676,7 +693,8 @@ function build() {
     </section>
 
     <section class="section">
-      <div class="eyebrow">Featured project</div>
+      <div class="eyebrow">Featured projects</div>
+      ${axCard}
       ${harnessCard}
     </section>
 
@@ -694,7 +712,7 @@ function build() {
     path.join(SITE_DIR, "index.html"),
     layout({
       title: "Paper Lantern · Building with AI agents, tools, and undefined experiences",
-      description: "Empirical notes on AI agent harnesses, open-source tools like harness-maze, and building undefined experiences.",
+      description: "Empirical notes on AI agent harnesses, open-source tools like ax-ledger and harness-maze, and building undefined experiences.",
       lang: "en",
       urlPath: "/",
       bodyHtml: homeBody,
@@ -725,13 +743,14 @@ function build() {
     path.join(SITE_DIR, "work", "index.html"),
     layout({
       title: "Work · Paper Lantern",
-      description: "Open-source tools and experiments from Paper Lantern, including harness-maze.",
+      description: "Open-source tools and experiments from Paper Lantern, including ax-ledger and harness-maze.",
       lang: "en",
       urlPath: "/work/",
       activeNav: "work",
       bodyHtml: `
         <h1>Work</h1>
         <p class="lead">Small, zero-dependency tools and experiments extracted from real agent workflows.</p>
+        ${axCard}
         ${harnessCard}
         <div class="card">
           <div class="eyebrow">Ongoing</div>
@@ -757,6 +776,7 @@ function build() {
         <p>I build interactive software, small tools, and the systems that let AI agents help ship them.</p>
         <p>Most of my work is the unglamorous layer around the model: the rule files agents read, the order they read them in, the checks that catch them when they drift, and the logs that show where a day of work actually went. When that layer is wrong, agents look busy and ship nothing. When it is right, one person can run a team and focus on creating undefined experiences instead of babysitting machinery.</p>
         <p>Treating agent instruction sets as programs — algorithm plus data — and drawing them as flowcharts turned out to be the fastest way I have found to see contradictions, dead links, and loops with no exit. That map became <a href="https://github.com/Paper-Lantern/harness-maze">harness-maze</a>.</p>
+        <p>Once always-on rules are thinned, context moves to pull-based search &mdash; where naive <code>grep</code> and BM25 happily resurrect retired designs. Parsing existing ADR statuses and frontmatter directly to hide deprecated decisions, federate sibling repos safely, and measure retrieval against <code>grep</code> became <a href="https://github.com/Paper-Lantern/ax-ledger">ax-ledger</a>.</p>
         <p>If you are building with agents and something feels stuck, open an issue or join a discussion on <a href="https://github.com/Paper-Lantern">github.com/Paper-Lantern</a>.</p>
       `,
     }),
@@ -814,6 +834,7 @@ Code: https://github.com/Paper-Lantern
 
 ## Projects
 
+- [ax-ledger](https://github.com/Paper-Lantern/ax-ledger): Zero-dependency Node 18+ concept and decision ledger for AI coding agents that parses existing ADR statuses and YAML frontmatter with zero JSON required, prevents resurrection of deprecated designs, federates sibling repos in-process with owner-side privacy boundaries, and benchmarks retrieval against grep. Live map: ${BASE_URL}/ax-ledger/
 - [harness-maze](https://github.com/Paper-Lantern/harness-maze): Zero-dependency Python CLI and Claude Code plugin that reads agent instruction files (CLAUDE.md, AGENTS.md, rules, skills, hooks) as algorithm plus data and renders one interactive map of directives without reasons, dead links, contradictions, and exitless loops.
 
 ## Observations
@@ -834,11 +855,13 @@ ${otherLines ? `\n## Notes\n\n${otherLines}\n` : ""}
   fs.writeFileSync(path.join(SITE_DIR, "llms.txt"), llmsTxt.trim() + "\n");
 
   // 9. Sitemap
+  const hasAxDemo = fs.existsSync(path.join(DEMOS_DIR, "ax-ledger", "index.html"));
   const urls = [
     `${BASE_URL}/`,
     `${BASE_URL}/writing/`,
     `${BASE_URL}/work/`,
     `${BASE_URL}/about/`,
+    ...(hasAxDemo ? [`${BASE_URL}/ax-ledger/`] : []),
     ...posts.map((p) => `${BASE_URL}${p.urlPath}`),
   ];
   fs.writeFileSync(

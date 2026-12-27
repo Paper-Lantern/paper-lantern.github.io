@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-27-ax-ledger-en",
+  "lang": "en",
+  "post_url": "https://paper-lantern.github.io/posts/ax-ledger-zero-json-decision-lifecycle/",
+  "posts": [
+    "Once you trim bloated CLAUDE.md files, coding agents pull context via search instead — and grep treats deprecated 2024 ADRs the same as active 2026 ones.\n\nSo I open-sourced ax-ledger (MIT, zero-dep Node 18+ CLI & MCP server). Zero JSON cards required to start.",
+    "On our 4-repo, 192-file Forgemesh benchmark (54 local + 6 cross-repo queries):\n- grep: R@1 0.667, 26 deprecated traps\n- BM25 only: R@1 0.481, 23 traps\n- ax zero-config (0 JSON cards, lifecycle ON): R@1 1, 0 traps",
+    "The honest twist from the ablations:\n- Bilingual/alias queries in acme-workspace jumped R@1 0.786 -> 0.964 with concept cards.\n- On Forgemesh, 3 cards outranked target ADRs (R@1 1 -> 0.944).\n- Clique synonyms hurt precision (0.907 vs unidirectional 0.944).",
+    "Multi-repo federation runs strictly in-process with owner-side private_kinds / export_kinds applied before limit, hub 2-hop routing, verified openPath (33/33 & 59/59), and 0 canary leaks.\n\nBuilt-in eval gates CI regressions against word-boundary grep.",
+    "Write-up & full ablations:\nhttps://paper-lantern.github.io/posts/ax-ledger-zero-json-decision-lifecycle/\n\nLive interactive map (zero-CDN):\nhttps://paper-lantern.github.io/ax-ledger/\n\nRepo (v0.1.0):\nhttps://github.com/Paper-Lantern/ax-ledger"
+  ],
+  "tweets": [
+    "Once you trim bloated CLAUDE.md files, coding agents pull context via search — and grep treats deprecated ADRs the same as active ones.\n\nI open-sourced ax-ledger (MIT, zero-dep Node 18+ CLI & MCP server). Zero JSON cards needed to start.",
+    "On our 4-repo, 192-file Forgemesh bench (54 local + 6 federated queries):\n- grep: R@1 0.667, 26 traps\n- BM25 only: R@1 0.481, 23 traps\n- ax zero-config (0 JSON cards, lifecycle ON): R@1 1, 0 traps",
+    "The honest ablation result:\n- acme-workspace alias queries jumped R@1 0.786 -> 0.964 with concept cards.\n- On Forgemesh, 3 cards outranked target ADRs (1 -> 0.944).\n- Clique synonyms dropped it further (0.907 vs unidirectional 0.944).",
+    "Multi-repo federation runs in-process with owner-side private_kinds / export_kinds before limit, hub 2-hop routing, verified openPath (33/33 & 59/59), and 0 canary leaks. Built-in eval gates regressions vs grep.",
+    "Benchmarks & write-up:\nhttps://paper-lantern.github.io/posts/ax-ledger-zero-json-decision-lifecycle/\n\nLive map:\nhttps://paper-lantern.github.io/ax-ledger/\n\nGitHub (v0.1.0):\nhttps://github.com/Paper-Lantern/ax-ledger"
+  ]
+}
