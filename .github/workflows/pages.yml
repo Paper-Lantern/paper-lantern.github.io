@@ -1,0 +1,54 @@
+name: Deploy Paper Lantern Site
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Security Gate & Build
+        run: |
+          node tools/security-gate.mjs
+          node tools/build.mjs
+          for f in social/*.json; do
+            [ -f "$f" ] || continue
+            if node -e 'const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); process.exit(Array.isArray(d.posts)?0:1)' "$f"; then
+              node tools/post-bsky.mjs "$f" --dry-run
+            fi
+            if node -e 'const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); process.exit(Array.isArray(d.tweets)?0:1)' "$f"; then
+              node tools/post-x.mjs "$f" --dry-run
+            fi
+          done
+          for p in posts/*.md; do
+            [ -f "$p" ] && node tools/post-devto.mjs "$p" --dry-run
+          done
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

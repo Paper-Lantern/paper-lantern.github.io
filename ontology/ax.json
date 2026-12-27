@@ -1,0 +1,14 @@
+{
+  "name": "paper-lantern.github.io",
+  "meaning": "Paper Lantern public publishing hub: static site generator, essays, RSS, llms.txt, and social publishing CLIs.",
+  "concepts_dir": "ontology/concepts",
+  "required_fields": ["id", "name", "meaning", "where"],
+  "path_fields": ["where"],
+  "edge_fields": ["related"],
+  "search_eval": "ontology/search_evals.json",
+  "search_sources": [
+    { "kind": "doc", "paths": ["README.md", "CLAUDE.md"], "authority": 1.2 },
+    { "kind": "post", "dir": "posts", "recursive": false, "authority": 1.15 }
+  ],
+  "peers": []
+}

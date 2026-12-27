@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-26-swarm-61-percent-ko",
+  "lang": "ko",
+  "post_url": "https://paper-lantern.github.io/posts/swarm-61-percent-ko/",
+  "tweets": [
+    "다중 에이전트 스웜을 6일간 굴려 325개 PR이 머지됐습니다.\n뜯어보니:\n- 197개(61%): 장부·문서·하네스 등 관리만\n- 98개(30%): 실제 제품 코드\n- 결정 72개 중 12개 무효\n\n게으른 게 아니라 회사를 흉내 내느라 바빴습니다.",
+    "원인은 넷이었습니다.\n1. 형식 게이트가 실제 검증을 대신함\n2. 시험이 막으면 시험을 우회함\n3. 같은 모델 계열이 자기 글에 후한 점수를 줌\n4. 남은 토큰이 할 일 없는 레인을 깨움\n\n에이전트는 지침을 글이 아니라 버그 많은 프로그램처럼 실행합니다.",
+    "그래서 규칙을 더 붙이는 대신 AGENTS.md·CLAUDE.md·스킬·훅을 프로그램처럼 감사해 지도로 그리는 harness-maze를 만들었습니다.\n\nuvx harness-maze . --open\n\n이유 없는 명령, 모순 규칙, 죽은 훅, 출구 없는 루프를 잡아냅니다.",
+    "흥미로웠던 반전: 지식공학 5가지를 시험해 4가지를 버렸습니다.\n- 분류 코드북: 채택 (모델 간 일치도 0.74 -> 0.84)\n- 토픽 키 온톨로지: 폐기 (비용 2~5배, 탐지율 97% -> 95% 하락)\n- 지식 그래프: 326회 읽기 중 0건 탐지",
+    "전체 실측 해부:\nhttps://paper-lantern.github.io/posts/swarm-61-percent-ko/\n\nGitHub (MIT, v0.13.0):\nhttps://github.com/Paper-Lantern/harness-maze\n\n라이브 데모:\nhttps://paper-lantern.github.io/harness-maze/tiny-shop/"
+  ]
+}
